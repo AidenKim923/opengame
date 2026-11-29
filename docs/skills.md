@@ -41,6 +41,8 @@ The [native engine boundary](../skills/openmotion-video/references/shared/native
 
 可选的 96 个单风格配方 Skill 各提供一种画面风格或剪辑方法，清单见 [Library 风格配方](../library/README.zh-CN.md#style-recipes)。每个都在 Studio Skills 页有一张卡片和一支 OpenMotion 样片封面；配方本身尚无可执行模板或用户素材实跑对比；它们不注册 MCP，也不改变核心制作入口。
 
+可选的四个游戏开发工作流 Skill：[`clarify-ambiguous-request`](../library/skills/openmotion-clarify-ambiguous-request/SKILL.md) 在需求含糊时先读代码和文档收窄范围，再提出具体确认问题；[`present-alternatives`](../library/skills/openmotion-present-alternatives/SKILL.md) 对照项目的真实约束比较 2～4 个方案并给出推荐；[`write-handoff`](../library/skills/openmotion-write-handoff/SKILL.md) 把进度写成基于事实的交接记录（`docs/work/{date}/{topic}.md`）供下一次会话接续；[`decision-picker`](../library/skills/openmotion-decision-picker/SKILL.md) 把 UI 或概念图放到仅限本机的页面上让用户选择，再从文件读回选择，并附带无依赖的 Node 18 脚本 `scripts/decision-server.mjs`。它们是 Library 内容，不注册为 MCP resource，也不改变核心制作入口。
+
 2026-11-06：五个入口统一为 motion- 前缀，视频转模板纳入一期插件、四宿主薄适配器与 MCP Resources。同时融合已评审的通用工程入口方案，保留原制作实现和导演质量参考；同时保留 main PR #28 的实际复刻流程、独立参考和测量脚本。历史多轮实验记录见下文，其证据不自动覆盖本次命名与分发变更。
 
 ## Director v1.5.5 integration

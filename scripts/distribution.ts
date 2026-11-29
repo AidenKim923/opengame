@@ -260,6 +260,18 @@ const designStylesFiles = [
   'library/skills/openmotion-design-styles/scripts/style.mjs',
 ];
 
+const gameDevWorkflowFiles = [
+  'library/skills/openmotion-clarify-ambiguous-request/README.md',
+  'library/skills/openmotion-clarify-ambiguous-request/SKILL.md',
+  'library/skills/openmotion-decision-picker/README.md',
+  'library/skills/openmotion-decision-picker/SKILL.md',
+  'library/skills/openmotion-decision-picker/scripts/decision-server.mjs',
+  'library/skills/openmotion-present-alternatives/README.md',
+  'library/skills/openmotion-present-alternatives/SKILL.md',
+  'library/skills/openmotion-write-handoff/README.md',
+  'library/skills/openmotion-write-handoff/SKILL.md',
+];
+
 const holidaySaleFiles = [
   'library/skills/openmotion-sale-carousel/assets/fonts/Anton-Regular.woff2',
   'library/skills/openmotion-sale-carousel/assets/fonts/OFL-Anton.txt',
@@ -772,7 +784,7 @@ export const distributionDocuments = [
   'library/skills/openmotion-brandkit/SKILL.md', 'library/templates/README.md',
   'library/components/README.md', 'library/components/title-reveal/README.md',
   'library/design-systems/ink-water/MOTION_DESIGN.md', 'library/brandkits/openmotion/BRANDKIT.md',
-  'docs/motion-design-examples.md', 'docs/motion-design-examples.zh-CN.md', ...motionDesignRemixFiles, ...presenterStoryFiles, ...growthTeardownFiles, ...designStylesFiles, ...holidaySaleFiles, ...presenterTechFiles,
+  'docs/motion-design-examples.md', 'docs/motion-design-examples.zh-CN.md', ...motionDesignRemixFiles, ...presenterStoryFiles, ...growthTeardownFiles, ...designStylesFiles, ...gameDevWorkflowFiles, ...holidaySaleFiles, ...presenterTechFiles,
   'docs/skills.md', 'docs/template-catalog.md', 'docs/template-repository.md', 'docs/repository-storage.md', 'docs/test-packages.md', 'docs/templates/requirement.md',
 ];
 

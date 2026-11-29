@@ -21,7 +21,9 @@ async function listDecisions() {
     try {
       const d = JSON.parse(await readFile(path.join(DECISIONS, n), 'utf8'));
       if (!ID.test(d.id || '') || !Array.isArray(d.options)) continue;
-      const choice = await readFile(path.join(DECISIONS, d.id + '.choice.json'), 'utf8').then(JSON.parse, () => null);
+      // A missing, half-written or hand-edited choice file must not hide the decision.
+      let choice = null;
+      try { choice = JSON.parse(await readFile(path.join(DECISIONS, d.id + '.choice.json'), 'utf8')); } catch { /* no usable choice yet */ }
       out.push({ d, choice });
     } catch { /* skip malformed files */ }
   }

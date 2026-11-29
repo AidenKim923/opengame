@@ -4,7 +4,7 @@
 
 - Add `openmotion-clarify-ambiguous-request`, `openmotion-present-alternatives`, `openmotion-write-handoff` and `openmotion-decision-picker` under `library/skills/`, each with a README from the entry checklist, and link them from the Skills row of `library/README.md`.
 - The skills are generalized from the contributor's own MonkeyMode plugin (MIT) and are not derived from third-party skills. `openmotion-decision-picker` ships a dependency-free Node script for a localhost-only choice page.
-- No change to `skills/`, Studio, the MCP registry, `scripts/install-library-skill.mjs` or the distribution file list. Library Skills are indexed by folder, so these appear as uncarded Skills.
+- Extend the `scripts/install-library-skill.mjs` allowlist, the canonical Skill folder and package inventories in `tests/`, and the explicit distribution file list in `scripts/distribution.ts` for the four names. No change to `skills/`, Studio or the MCP registry. Library Skills are indexed by folder, so these appear as uncarded Skills.
 
 ## 2026-11-25: Preserve optional template-copy attribution
 

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { request as httpRequest } from 'node:http';
+import { createServer as createNetServer } from 'node:net';
 import { installLibrarySkill } from '../scripts/install-library-skill.mjs';
 
 const pairs = { brandkit: 'openmotion-brandkit', 'presenter-story': 'openmotion-presenter-story', 'motion-design-remix': 'openmotion-design-remix' };
@@ -249,3 +251,55 @@ for (const canonical of ['openmotion-ad-script', 'openmotion-adaptive-layout', '
     assert.deepEqual((await installLibrarySkill(canonical, destination)).installed, [canonical]);
   });
 }
+
+test('openmotion-decision-picker server lists decisions, records a choice and enforces its guards', { timeout: 30000 }, async t => {
+  const root = await isolated(t), output = path.join(root, '.agent-output'), decisions = path.join(output, 'decisions');
+  await mkdir(path.join(output, 'concepts'), { recursive: true });
+  await mkdir(decisions, { recursive: true });
+  await writeFile(path.join(decisions, 'hud.json'), JSON.stringify({
+    id: 'hud', title: 'Pick a HUD', question: 'Which HUD layout?', created: '2026-11-29T00:00:00Z',
+    options: [{ id: 'compact', label: 'Compact HUD', image: 'concepts/compact.png' }, { id: 'wide', label: 'Wide HUD' }],
+  }));
+  await writeFile(path.join(output, 'concepts/compact.png'), 'png bytes');
+  await writeFile(path.join(root, 'outside.png'), 'must not be served');
+  const port = await new Promise((resolve, reject) => {
+    const probe = createNetServer().once('error', reject);
+    probe.listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => resolve(port)); });
+  });
+  const server = spawn(process.execPath, [path.resolve('library/skills/openmotion-decision-picker/scripts/decision-server.mjs')],
+    { cwd: root, env: { ...process.env, PORT: String(port), AGENT_OUTPUT: output }, stdio: ['ignore', 'pipe', 'pipe'] });
+  t.after(() => server.kill());
+  await new Promise((resolve, reject) => {
+    server.stdout.on('data', chunk => { if (String(chunk).includes('Decision picker')) resolve(); });
+    server.once('exit', code => reject(new Error('decision server exited early: ' + code)));
+  });
+  const send = (target, { method = 'GET', headers = {}, body } = {}) => new Promise((resolve, reject) => {
+    const req = httpRequest({ host: '127.0.0.1', port, path: target, method, headers }, res => {
+      let text = '';
+      res.setEncoding('utf8').on('data', chunk => { text += chunk; }).on('end', () => resolve({ status: res.statusCode, headers: res.headers, text }));
+    });
+    req.once('error', reject);
+    req.end(body);
+  });
+  const listed = await send('/');
+  assert.equal(listed.status, 200);
+  assert.match(listed.text, /Pick a HUD/);
+  assert.match(listed.text, /Compact HUD/);
+  assert.match(listed.text, /Wide HUD/);
+  const form = { 'content-type': 'application/x-www-form-urlencoded' };
+  const chosen = await send('/choose', { method: 'POST', headers: form, body: 'id=hud&optionId=wide&note=more+room' });
+  assert.equal(chosen.status, 303);
+  const choice = JSON.parse(await readFile(path.join(decisions, 'hud.choice.json'), 'utf8'));
+  assert.equal(choice.optionId, 'wide');
+  assert.equal(choice.note, 'more room');
+  assert.match((await send('/')).text, /Chosen: wide/);
+  assert.equal((await send('/choose', { method: 'POST', headers: form, body: 'id=hud&optionId=missing' })).status, 400);
+  assert.equal((await send('/choose', { method: 'POST', headers: { ...form, origin: 'http://evil.example' }, body: 'id=hud&optionId=compact' })).status, 403);
+  assert.equal(JSON.parse(await readFile(path.join(decisions, 'hud.choice.json'), 'utf8')).optionId, 'wide');
+  assert.equal((await send('/', { headers: { host: 'evil.example:' + port } })).status, 403);
+  const image = await send('/img/concepts/compact.png');
+  assert.equal(image.status, 200);
+  assert.equal(image.headers['content-type'], 'image/png');
+  assert.equal((await send('/img/..%2Foutside.png')).status, 404);
+  assert.equal((await send('/img/concepts/..%2F..%2Foutside.png')).status, 404);
+});

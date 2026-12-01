@@ -1,5 +1,10 @@
 # 公开变更记录
 
+## 2026-11-30: Refresh the Game Studio landing page
+
+- Play on-demand highlights for all eight Money games covers and all seven Viral games covers. Both galleries share a stable mode switch and a publishing platform directory under the headline.
+- Link six genre shortcuts to the composer picker and move random play to the template toolbar.
+
 ## 2026-11-29: Add four game-dev workflow skills to the library
 
 - Add `openmotion-clarify-ambiguous-request`, `openmotion-present-alternatives`, `openmotion-write-handoff` and `openmotion-decision-picker` under `library/skills/`, each with a README from the entry checklist, and link them from the Skills row of `library/README.md`.
